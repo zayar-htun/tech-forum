@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "test:body": "tsx --test tests/post-body.test.ts tests/questions-body.test.ts",
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",

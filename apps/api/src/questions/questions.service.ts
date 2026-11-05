@@ -8,6 +8,7 @@ import { StorageService } from '../storage/storage.service';
 import { authorSelect, isVerifiedLawyer, toPublicUser } from '../database/public-user';
 import { User } from '../models';
 import { CreateAnswerDto, CreateQuestionDto, ListQuestionsQuery, MediaRefDto } from './questions.dto';
+import { preparePostBody } from './post-body';
 
 const PAGE_SIZE = 20;
 /** How deep replies can go (answer = level 1, reply to it = level 2, …). */
@@ -119,7 +120,7 @@ export class QuestionsService {
           b.score - a.score,
       );
 
-    return { ...this.summary(q), body: q.body, viewCount: q.viewCount + 1, answers };
+    return { ...this.summary(q), body: q.body, bodyBlocks: q.bodyBlocks, viewCount: q.viewCount + 1, answers };
   }
 
   /** What the logged-in viewer has done in this thread. Kept separate so public data never reveals who voted. */
@@ -137,6 +138,7 @@ export class QuestionsService {
   }
 
   async create(dto: CreateQuestionDto, user: User) {
+    const postBody = preparePostBody(dto, 20);
     const tags = new Map<string, string>();
     for (const value of dto.tags ?? []) {
       const name = value.normalize('NFKC').trim().replace(/\s+/gu, ' ');
@@ -181,7 +183,7 @@ export class QuestionsService {
       return tx.question.create({
         data: {
           title: dto.title.trim(),
-          body: dto.body.trim(),
+          ...postBody,
           jurisdiction: dto.jurisdiction.trim(),
           anonymous: dto.anonymous ?? false,
           categoryId: category.id,
@@ -200,9 +202,8 @@ export class QuestionsService {
     const q = await this.findQuestion(questionId);
     if (q.isLocked) throw new ForbiddenException('This question is closed to new answers');
 
-    const body = dto.body.trim();
     const isReply = !!dto.parentId;
-    if (!isReply && body.length < 10) throw new BadRequestException('An answer needs at least 10 characters');
+    const postBody = preparePostBody(dto, isReply ? 2 : 10);
 
     let parentAuthorId: string | null = null;
     if (isReply) {
@@ -215,7 +216,7 @@ export class QuestionsService {
     }
 
     const create = this.prisma.answer.create({
-      data: { questionId, body, authorId: user.id, parentId: dto.parentId ?? null },
+      data: { questionId, ...postBody, authorId: user.id, parentId: dto.parentId ?? null },
       include: { author: { select: authorSelect } },
     });
     // answerCount counts top-level answers only (shown in the question list)
@@ -359,6 +360,7 @@ export class QuestionsService {
     id: string;
     parentId: string | null;
     body: string;
+    bodyBlocks: Prisma.JsonValue;
     score: number;
     accepted: boolean;
     createdAt: Date;
@@ -368,6 +370,7 @@ export class QuestionsService {
       id: a.id,
       parentId: a.parentId,
       body: a.body,
+      bodyBlocks: a.bodyBlocks,
       author: toPublicUser(a.author),
       score: a.score,
       accepted: a.accepted,

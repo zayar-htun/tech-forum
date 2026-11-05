@@ -25,7 +25,7 @@ export function QuestionRow({ q }: { q: QuestionSummary }) {
         <div className="qrow-by">
           {q.author ? <Avatar name={q.author.name} src={q.author.avatarUrl} size="sm" /> : <span className="avatar avatar-sm avatar-anon" aria-hidden>?</span>}
           <span className="qrow-by-name">{q.author?.name ?? 'Anonymous'}</span>
-          {q.author?.role === 'lawyer' && q.author.verified && <Badge tone="verified">✓ Verified lawyer</Badge>}
+          {q.author?.role === 'lawyer' && q.author.verified && <Badge tone="verified">✓ Verified member</Badge>}
           <span className="qrow-time">{timeAgo(q.createdAt)}</span>
         </div>
 
@@ -58,7 +58,7 @@ export function QuestionRow({ q }: { q: QuestionSummary }) {
               <HeartIcon /> {q.score}
             </span>
           )}
-          {q.hasLawyerAnswer && <span className="chip chip-verified">✓ Lawyer answered</span>}
+          {q.hasLawyerAnswer && <span className="chip chip-verified">✓ Verified answer</span>}
         </div>
       </div>
 

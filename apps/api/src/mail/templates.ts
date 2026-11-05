@@ -1,6 +1,6 @@
 import { MailMessage } from './mail.service';
 
-const SITE = process.env.SITE_NAME ?? 'LegalForum';
+const SITE = process.env.SITE_NAME ?? 'TechForum';
 
 /** The email with the 6-digit sign-in code. */
 export function otpEmail(to: string, code: string, minutes: number): MailMessage {

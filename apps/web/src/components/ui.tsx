@@ -113,7 +113,7 @@ export function UserTag({ user, small }: { user: PublicUser | null; small?: bool
     <span className="user-tag">
       <Avatar name={user.name} src={user.avatarUrl} size={small ? 'sm' : 'md'} />
       <span className="user-tag-name">{user.name}</span>
-      {user.role === 'lawyer' && user.verified && <Badge tone="verified">✓ Verified lawyer</Badge>}
+      {user.role === 'lawyer' && user.verified && <Badge tone="verified">✓ Verified member</Badge>}
       {(user.role === 'admin' || user.role === 'moderator') && <Badge>Moderator</Badge>}
     </span>
   );

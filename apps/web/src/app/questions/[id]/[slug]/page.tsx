@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const answers = q.answers.filter((a) => a.parentId === null).length;
   const description = clip(
     answers > 0
-      ? `${q.body} · ${answers} answer${answers === 1 ? '' : 's'}${q.hasLawyerAnswer ? ' incl. a verified lawyer' : ''} on ${SITE_NAME}.`
+      ? `${q.body} · ${answers} answer${answers === 1 ? '' : 's'}${q.hasLawyerAnswer ? ' incl. a verified member' : ''} on ${SITE_NAME}.`
       : q.body,
   );
 
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const person = (u: PublicUser | null) =>
   u
-    ? { '@type': 'Person', name: u.name, ...(u.role === 'lawyer' && u.verified ? { jobTitle: 'Verified lawyer' } : {}) }
+    ? { '@type': 'Person', name: u.name, ...(u.role === 'lawyer' && u.verified ? { jobTitle: 'Verified member' } : {}) }
     : { '@type': 'Person', name: 'Anonymous' };
 
 /**

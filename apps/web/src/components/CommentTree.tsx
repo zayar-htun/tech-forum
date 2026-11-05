@@ -2,7 +2,10 @@
 
 import { FormEvent, useState } from 'react';
 import { timeAgo } from '@/lib/format';
-import { Answer } from '@/lib/types';
+import { Answer, BodyBlock } from '@/lib/types';
+import { blocksText, bodyPayload, newParagraph } from '@/lib/post-body';
+import { BodyEditor } from './BodyEditor';
+import { PostBody } from './PostBody';
 import { LikeButton } from './LikeButton';
 import { Alert, Avatar, Badge, Button } from './ui';
 
@@ -34,7 +37,7 @@ export interface ThreadActions {
   myVotes: Record<string, number>;
   onLike: (a: Answer) => void;
   /** Post a reply; resolves when saved */
-  onReply: (parentId: string, body: string) => Promise<void>;
+  onReply: (parentId: string, blocks: BodyBlock[]) => Promise<void>;
 }
 
 /** parentId → replies, sorted most liked first, then oldest first. */
@@ -130,11 +133,11 @@ function Comment({
       <div className="comment-main">
         <div className="comment-head">
           <strong>{name}</strong>
-          {comment.author?.role === 'lawyer' && comment.author.verified && <Badge tone="verified">✓ Verified lawyer</Badge>}
+          {comment.author?.role === 'lawyer' && comment.author.verified && <Badge tone="verified">✓ Verified member</Badge>}
           <span className="muted">{timeAgo(comment.createdAt)}</span>
         </div>
 
-        <p className="comment-body">{comment.body}</p>
+        <PostBody body={comment.body} blocks={comment.bodyBlocks} />
 
         <div className="comment-actions">
           <LikeButton
@@ -186,10 +189,10 @@ export function ReplyForm({
   onCancel,
 }: {
   placeholder: string;
-  onSubmit: (body: string) => Promise<void>;
+  onSubmit: (blocks: BodyBlock[]) => Promise<void>;
   onCancel: () => void;
 }) {
-  const [body, setBody] = useState('');
+  const [blocks, setBlocks] = useState<BodyBlock[]>([newParagraph()]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -198,8 +201,9 @@ export function ReplyForm({
     setBusy(true);
     setError('');
     try {
-      await onSubmit(body.trim());
-      setBody('');
+      bodyPayload(blocks, 2);
+      await onSubmit(blocks);
+      setBlocks([newParagraph()]);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -209,25 +213,13 @@ export function ReplyForm({
 
   return (
     <form className="reply-inline" onSubmit={submit}>
-      <label className="sr-only" htmlFor={`reply-${placeholder}`}>
-        {placeholder}
-      </label>
-      <textarea
-        id={`reply-${placeholder}`}
-        className="input"
-        rows={3}
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        placeholder={placeholder}
-        maxLength={5000}
-        autoFocus
-      />
+      <BodyEditor value={blocks} onChange={setBlocks} label={placeholder} placeholder={placeholder} disabled={busy} />
       {error && <Alert>{error}</Alert>}
       <div className="reply-inline-actions">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" size="sm" disabled={busy || body.trim().length < 2}>
+        <Button type="submit" size="sm" disabled={busy || blocksText(blocks).trim().length < 2 || blocksText(blocks).length > 50000}>
           {busy ? 'Posting…' : 'Reply'}
         </Button>
       </div>

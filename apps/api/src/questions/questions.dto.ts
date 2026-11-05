@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, ValidateNested } from 'class-validator';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { MAX_BODY_BLOCKS, MAX_BODY_LENGTH } from './post-body';
 
 /** A file already uploaded with POST /uploads/presign. */
 export class MediaRefDto {
@@ -15,10 +16,16 @@ export class CreateQuestionDto {
   @MaxLength(150)
   title: string;
 
+  /** Legacy plain text. When blocks are provided the service derives this field. */
+  @IsOptional()
   @IsString()
-  @MinLength(20)
-  @MaxLength(5000)
-  body: string;
+  @MaxLength(MAX_BODY_LENGTH)
+  body?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_BODY_BLOCKS)
+  bodyBlocks?: unknown[];
 
   @IsOptional()
   @IsString()
@@ -60,10 +67,15 @@ export class CreateQuestionDto {
 
 export class CreateAnswerDto {
   /** Answers need at least 10 characters; replies can be short (min 2). Checked in the service. */
+  @IsOptional()
   @IsString()
-  @MinLength(2)
-  @MaxLength(5000)
-  body: string;
+  @MaxLength(MAX_BODY_LENGTH)
+  body?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_BODY_BLOCKS)
+  bodyBlocks?: unknown[];
 
   /** Leave empty for a top-level answer. Set it to reply to an answer or another reply. */
   @IsOptional()

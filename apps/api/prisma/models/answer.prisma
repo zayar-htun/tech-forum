@@ -5,7 +5,12 @@ model Answer {
   id         String   @id @default(uuid())
   questionId String
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  /// Plain-text body, also used as a fallback for clients without block support.
+  /// When bodyBlocks is set, derive this text from those blocks when saving.
   body       String   @db.Text
+  /// Ordered paragraph/code blocks, including on nested replies.
+  /// Null means plain text. See prisma/README.md for the block contract.
+  bodyBlocks Json?    @db.JsonB
   authorId   String
   author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   score      Int      @default(0)

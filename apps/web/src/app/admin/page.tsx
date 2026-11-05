@@ -61,7 +61,7 @@ export default function AdminPage() {
       <div className="auth">
         <div className="auth-panel">
           <h1>Admin</h1>
-          <p className="auth-lead">This page is only for LegalForum admins.</p>
+          <p className="auth-lead">This page is only for TechForum admins.</p>
           <div style={{ marginTop: 24 }}>
             <ButtonLink href={user ? '/' : '/login?next=/admin'}>{user ? 'Back to questions' : 'Log in'}</ButtonLink>
           </div>

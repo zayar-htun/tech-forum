@@ -6,13 +6,16 @@ import { FormEvent, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { timeAgo } from '@/lib/format';
-import { Answer, QuestionDetail, ViewerState } from '@/lib/types';
+import { Answer, BodyBlock, QuestionDetail, ViewerState } from '@/lib/types';
+import { blocksText, bodyPayload, newParagraph } from '@/lib/post-body';
+import { BodyEditor } from './BodyEditor';
+import { PostBody } from './PostBody';
 import { buildChildren, ChevronIcon, CommentTree, countAll, ReplyForm, ReplyIcon, ThreadActions } from './CommentTree';
 import { LikeButton } from './LikeButton';
 import { SponsoredAd } from './SponsoredAd';
 import { questionPath, topicPath } from '@/lib/urls';
 import { MediaGallery } from './MediaGallery';
-import { Alert, Avatar, Badge, Button, ButtonLink, EmptyState, Field, Textarea } from './ui';
+import { Alert, Avatar, Badge, Button, ButtonLink, EmptyState } from './ui';
 
 const emptyViewer: ViewerState = { isAuthor: false, questionVote: 0, answerVotes: {} };
 type Sort = 'top' | 'newest';
@@ -74,9 +77,9 @@ export function QuestionThread({ question }: { question: QuestionDetail }) {
     }
   }
 
-  async function postReply(parentId: string, body: string) {
+  async function postReply(parentId: string, blocks: BodyBlock[]) {
     if (needLogin()) return;
-    await api(`/questions/${q.id}/answers`, { method: 'POST', body: { body, parentId }, token });
+    await api(`/questions/${q.id}/answers`, { method: 'POST', body: { ...bodyPayload(blocks, 2), parentId }, token });
     router.refresh();
   }
 
@@ -122,7 +125,7 @@ export function QuestionThread({ question }: { question: QuestionDetail }) {
             )}
           </header>
           <h1 className="question-title">{q.title}</h1>
-          <p className="prose">{q.body}</p>
+          <PostBody body={q.body} blocks={q.bodyBlocks} />
           <MediaGallery media={q.media} />
           {q.tags?.length > 0 && (
             <ul className="question-tags" aria-label="Question tags">
@@ -196,7 +199,7 @@ export function QuestionThread({ question }: { question: QuestionDetail }) {
         <div className="panel">
           <h3>Have a similar problem?</h3>
           <p className="muted" style={{ fontSize: 'var(--fs-sm)', marginBottom: 14 }}>
-            Every case is a little different. Ask your own question to get answers about your situation.
+            Share a minimal example, your environment and the error you are seeing.
           </p>
           <ButtonLink href="/ask" variant="secondary">
             Ask your question
@@ -205,8 +208,7 @@ export function QuestionThread({ question }: { question: QuestionDetail }) {
         <div className="panel">
           <h3>About these answers</h3>
           <p className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
-            Answers are general information, not legal advice. Look for the ✓ Verified lawyer badge, and speak to a
-            licensed lawyer before acting on anything important.
+            Test suggestions in your own environment. Include versions and explain why a solution works so the next developer can learn from it.
           </p>
         </div>
       </aside>
@@ -246,13 +248,13 @@ function AnswerCard({
         <div className="byline-text">
           <span className="byline-name">
             {name}
-            {isLawyer && <Badge tone="verified">✓ Verified lawyer</Badge>}
+            {isLawyer && <Badge tone="verified">✓ Verified member</Badge>}
           </span>
           <span className="byline-sub">answered {timeAgo(a.createdAt)}</span>
         </div>
       </header>
 
-      <p className="prose">{a.body}</p>
+      <PostBody body={a.body} blocks={a.bodyBlocks} />
 
       <div className="action-bar">
         <LikeButton
@@ -313,7 +315,7 @@ function AnswerCard({
 
 function AnswerBox({ questionId, onPosted }: { questionId: string; onPosted: () => void }) {
   const { token, ready } = useAuth();
-  const [body, setBody] = useState('');
+  const [blocks, setBlocks] = useState<BodyBlock[]>([newParagraph()]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -339,8 +341,8 @@ function AnswerBox({ questionId, onPosted }: { questionId: string; onPosted: () 
     setBusy(true);
     setError('');
     try {
-      await api(`/questions/${questionId}/answers`, { method: 'POST', body: { body }, token });
-      setBody('');
+      await api(`/questions/${questionId}/answers`, { method: 'POST', body: bodyPayload(blocks, 10), token });
+      setBlocks([newParagraph()]);
       onPosted();
     } catch (err) {
       setError((err as Error).message);
@@ -353,12 +355,10 @@ function AnswerBox({ questionId, onPosted }: { questionId: string; onPosted: () 
     <section className="reply" id="your-answer">
       <h2>Your answer</h2>
       <form onSubmit={submit} className="form">
-        <Field label="Answer" htmlFor="answer" count={`${body.length} / 5000`} hint="Be practical: what should they do next? Don't include anyone's personal details.">
-          <Textarea id="answer" rows={6} value={body} onChange={(e) => setBody(e.target.value)} required minLength={10} maxLength={5000} />
-        </Field>
+        <BodyEditor value={blocks} onChange={setBlocks} label="Your solution" placeholder="Explain your approach, then add code blocks to show how it works." disabled={busy} />
         {error && <Alert>{error}</Alert>}
         <div className="reply-actions">
-          <Button type="submit" disabled={busy || body.trim().length < 10}>
+          <Button type="submit" disabled={busy || blocksText(blocks).trim().length < 10 || blocksText(blocks).length > 50000}>
             {busy ? 'Posting…' : 'Post answer'}
           </Button>
         </div>

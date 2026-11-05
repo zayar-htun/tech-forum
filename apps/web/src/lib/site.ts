@@ -2,10 +2,10 @@
 
 /** Public address of the forum, e.g. https://legalforum.ae (no trailing slash). Set NEXT_PUBLIC_SITE_URL. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-export const SITE_NAME = 'LegalForum';
-export const SITE_TITLE = 'LegalForum — UAE legal questions answered by lawyers';
+export const SITE_NAME = 'TechForum';
+export const SITE_TITLE = 'TechForum — Build, debug and share what you know';
 export const SITE_DESCRIPTION =
-  'Ask a legal question about work, rent, family or business in the UAE and get free answers from verified lawyers and the community. Post anonymously.';
+  'A community for developers to ask technical questions, share code and solve problems together. Explore programming, frameworks, databases and developer tools.';
 
 /** "/questions/1" → "https://legalforum.ae/questions/1" */
 export const absUrl = (path = '/') => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
