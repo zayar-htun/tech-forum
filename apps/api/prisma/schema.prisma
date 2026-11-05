@@ -1,0 +1,19 @@
+// =====================================================================
+//  Prisma main file: settings only.
+//  Every model has its own file in  prisma/models/
+//  Enums (fixed value lists) are in prisma/models/enums.prisma
+//
+//  After changing any .prisma file run:
+//    npx prisma migrate dev --name what_you_changed
+//    npx prisma generate
+// =====================================================================
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}

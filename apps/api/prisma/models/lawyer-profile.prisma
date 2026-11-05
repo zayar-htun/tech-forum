@@ -1,0 +1,40 @@
+/// Extra details for lawyers. Starts as `pending` until an admin approves the licence.
+model LawyerProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // licence & verification
+  licenseNumber      String?
+  /// e.g. "Dubai Legal Affairs Department"
+  licenseAuthority   String?
+  licenseDocumentUrl String?
+  verificationStatus VerificationStatus @default(pending)
+  verifiedAt         DateTime?
+  verifiedById       String?
+  rejectionReason    String?
+
+  // public profile
+  firmName        String?
+  title           String?
+  bio             String?
+  /// category slugs, e.g. {family, employment}
+  practiceAreas   String[]
+  languages       String[]
+  yearsExperience Int?
+  locations       String[]
+
+  // consultations
+  acceptsConsultations Boolean  @default(false)
+  consultationFee      Decimal? @db.Decimal(10, 2) // AED
+
+  // paid "featured lawyer" placement
+  isFeatured    Boolean   @default(false)
+  featuredUntil DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([verificationStatus])
+  @@map("lawyer_profiles")
+}

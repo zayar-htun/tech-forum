@@ -1,0 +1,16 @@
+/// One-time codes sent by email. Only a hash of the code is stored.
+model OtpCode {
+  id         String     @id @default(uuid())
+  email      String
+  codeHash   String
+  purpose    OtpPurpose @default(auth)
+  expiresAt  DateTime
+  /// Wrong guesses so far; the code is blocked after 5
+  attempts   Int        @default(0)
+  /// Set when the code is used, so it can't be used twice
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([email, createdAt])
+  @@map("otp_codes")
+}

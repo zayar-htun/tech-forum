@@ -1,0 +1,35 @@
+model Question {
+  id           String   @id @default(uuid())
+  title        String
+  body         String   @db.Text
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+  jurisdiction String
+  authorId     String
+  author       User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  /// Hide the author's name publicly
+  anonymous    Boolean  @default(false)
+
+  /// Kept up to date on every vote / answer so lists can sort fast
+  score       Int     @default(0)
+  answerCount Int     @default(0)
+  viewCount   Int     @default(0)
+  /// Moderators can close a thread to new answers
+  isLocked    Boolean @default(false)
+  /// Soft delete: hidden but kept for moderation records
+  isDeleted   Boolean @default(false)
+
+  answers       Answer[]
+  tags          Tag[]
+  votes         QuestionVote[]
+  media         Media[]
+  notifications Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isDeleted, createdAt])
+  @@index([categoryId, createdAt])
+  @@index([score])
+  @@map("questions")
+}

@@ -1,0 +1,60 @@
+/// A business that wants to advertise. Created when a user applies on /advertise;
+/// our team checks the details (call + trade licence) and approves or rejects it.
+/// Ads Manager access depends on status = approved (not on the user's role,
+/// so a lawyer can also be an advertiser).
+model AdvertiserProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // ----- company -----
+  companyName           String
+  /// e.g. real_estate, legal_services, pro_visa, insurance, other
+  businessType          String
+  website               String?
+  tradeLicenseNumber    String
+  /// e.g. "Dubai Department of Economy and Tourism (DET)"
+  tradeLicenseAuthority String
+
+  // ----- contact person (our team calls them to verify) -----
+  contactName  String
+  contactTitle String?
+  contactPhone String
+
+  // ----- billing -----
+  billingEmail   String
+  billingAddress String?
+  /// UAE TRN for VAT invoices (15 digits)
+  vatNumber      String?
+  /// Prepaid credit in AED (4 decimals: a view on a per-1,000 price costs fractions of a fils)
+  balance        Decimal @default(0) @db.Decimal(14, 4)
+  /// Stripe customer (cus_…), created the first time they pay
+  stripeCustomerId String? @unique
+  /// The card (pm_…) charged for plans and renewals
+  defaultPaymentMethodId String?
+  /// e.g. "Visa •••• 4242 (12/28)", shown in lists without asking Stripe
+  defaultCardLabel       String?
+
+  // ----- application -----
+  /// Expected monthly spend, e.g. "1000-5000"
+  monthlyBudget String?
+  /// What they want to advertise
+  message       String?
+
+  status          AdvertiserStatus @default(pending)
+  /// Admin who approved / rejected, and when
+  approvedById    String?
+  approvedAt      DateTime?
+  rejectionReason String?
+
+  campaigns AdCampaign[]
+  payments  Payment[]
+  subscription AdvertiserSubscription?
+  invoices     Invoice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@map("advertiser_profiles")
+}

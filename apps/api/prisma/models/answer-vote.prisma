@@ -1,0 +1,12 @@
+/// One vote per user per answer. value = 1 or -1
+model AnswerVote {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answerId  String
+  answer    Answer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  value     Int
+  createdAt DateTime @default(now())
+
+  @@id([userId, answerId])
+  @@map("answer_votes")
+}

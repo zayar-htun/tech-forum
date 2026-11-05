@@ -1,0 +1,17 @@
+/// One anonymous view or click. No user id is stored on purpose.
+model AdEvent {
+  id           String      @id @default(uuid())
+  adId         String
+  ad           Ad          @relation(fields: [adId], references: [id], onDelete: Cascade)
+  campaignId   String
+  type         AdEventType
+  placement    AdPlacement
+  categorySlug String?
+  /// What this view/click cost the advertiser in AED (0 when not charged)
+  cost         Decimal     @default(0) @db.Decimal(12, 4)
+  createdAt    DateTime    @default(now())
+
+  @@index([adId, type, createdAt])
+  @@index([campaignId, createdAt])
+  @@map("ad_events")
+}

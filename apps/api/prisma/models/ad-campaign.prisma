@@ -1,0 +1,58 @@
+/// An advertiser's campaign: goal, audience, budget and schedule (like Quora's
+/// campaign + ad set in one). It holds one or more Ads (the creatives).
+///
+/// Flow: draft → pending_review → (admin) active / rejected
+///       active ⇄ paused (by the advertiser). Any edit sends it back to review.
+model AdCampaign {
+  id           String            @id @default(uuid())
+  advertiserId String
+  advertiser   AdvertiserProfile @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  name         String
+
+  // ----- goal + bidding -----
+  /// traffic = clicks to your website (pay per click),
+  /// awareness = be seen (pay per 1,000 views)
+  objective   CampaignObjective
+  /// cpc for traffic, cpm for awareness
+  pricingType PricingType
+  /// Max AED per click (cpc) or per 1,000 views (cpm)
+  bid         Decimal           @db.Decimal(10, 2)
+
+  // ----- budget -----
+  /// Max spend per day in AED
+  dailyBudget Decimal  @db.Decimal(10, 2)
+  /// Optional max spend for the whole campaign (null = no limit)
+  totalBudget Decimal? @db.Decimal(12, 2)
+  spent       Decimal  @default(0) @db.Decimal(14, 4)
+
+  // ----- schedule -----
+  startDate DateTime
+  /// null = run until paused
+  endDate   DateTime?
+
+  // ----- audience (page context only, never what a person wrote). Empty = everyone -----
+  /// Category slugs, e.g. ["family", "employment"]
+  targetCategories String[]
+  /// e.g. ["dubai", "sharjah"]
+  targetEmirates   String[]
+  targetLanguages  Language[]
+  /// Where on the forum the ad can appear (at least one)
+  placements       AdPlacement[]
+
+  // ----- review -----
+  status          CampaignStatus @default(draft)
+  submittedAt     DateTime?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  rejectionReason String?
+
+  ads           Ad[]
+  notifications Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, startDate])
+  @@index([advertiserId, createdAt])
+  @@map("ad_campaigns")
+}

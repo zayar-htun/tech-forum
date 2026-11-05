@@ -1,0 +1,11 @@
+/// Reusable labels for questions.
+model Tag {
+  id     String  @id @default(uuid())
+  slug   String  @unique
+  name   String
+  nameAr String?
+
+  questions Question[]
+
+  @@map("tags")
+}

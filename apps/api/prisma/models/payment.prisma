@@ -1,0 +1,38 @@
+/// One wallet top-up by an advertiser, paid with Stripe Checkout.
+/// Created as "pending" when they click Pay; becomes "paid" when Stripe confirms
+/// (webhook), and only then is `amount` added to AdvertiserProfile.balance.
+/// Stripe creates the tax invoice and emails it to the billing email.
+model Payment {
+  id           String            @id @default(uuid())
+  advertiserId String
+  advertiser   AdvertiserProfile @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+
+  /// Credit added to the balance (before VAT), in AED
+  amount    Decimal @db.Decimal(12, 2)
+  /// VAT charged on top (5% in the UAE)
+  vatAmount Decimal @default(0) @db.Decimal(12, 2)
+  /// What the card was charged: amount + VAT
+  total     Decimal @db.Decimal(12, 2)
+  currency  String  @default("aed")
+
+  status PaymentStatus @default(pending)
+
+  // ----- Stripe references -----
+  stripeCheckoutSessionId String? @unique
+  stripePaymentIntentId   String?
+  stripeInvoiceId         String?                @unique
+  /// set for monthly plan invoices (not wallet top-ups)
+  planName                String?
+  /// e.g. "A1B2C3-0001", shown on the invoice
+  invoiceNumber           String?
+  /// Stripe-hosted invoice page and PDF
+  invoiceUrl              String?
+  invoicePdfUrl           String?
+
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([advertiserId, createdAt])
+  @@map("payments")
+}

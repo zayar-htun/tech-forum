@@ -1,0 +1,48 @@
+/// One notification shown under the 🔔 bell (and maybe emailed).
+model Notification {
+  id     String           @id @default(uuid())
+  /// Who receives it
+  userId String
+  user   User             @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  type   NotificationType
+
+  /// Who did it (null for system notifications)
+  actorId String?
+  actor   User?   @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  /// What it's about — used to build the link
+  questionId String?
+  question   Question?   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerId   String?
+  answer     Answer?     @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  campaignId String?
+  campaign   AdCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  /// Extra text, e.g. a rejection reason
+  message String?
+  /// For grouped likes: "Sara and 2 others liked your answer"
+  count   Int     @default(1)
+
+  /// null = unread
+  readAt    DateTime?
+  /// Set when an email was sent, so it is never sent twice
+  emailedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// A user's choice per notification type. Only saved when they change the default.
+model NotificationSetting {
+  userId String
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type   NotificationType
+  inApp  Boolean
+  email  Boolean
+
+  @@id([userId, type])
+  @@map("notification_settings")
+}

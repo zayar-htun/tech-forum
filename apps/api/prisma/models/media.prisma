@@ -1,0 +1,29 @@
+/// An image or video uploaded to storage (S3, or the local "uploads" folder in development).
+/// The file itself is in storage; this row records where it is and what it belongs to.
+model Media {
+  id         String    @id @default(uuid())
+  /// Path inside the bucket, e.g. media/<userId>/2026/11/<uuid>.jpg
+  key        String    @unique
+  /// Public address used by the website to show the file
+  url        String
+  type       MediaType
+  mimeType   String
+  /// Size in bytes
+  size       Int
+  uploaderId String
+  uploader   User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  /// What the file is attached to (one of these is set)
+  questionId String?
+  question   Question? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerId   String?
+  answer     Answer?   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  /// Order in which the files are shown
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([questionId])
+  @@index([answerId])
+  @@map("media")
+}

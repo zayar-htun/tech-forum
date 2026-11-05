@@ -1,0 +1,36 @@
+/// One ad (the creative people see), inside a campaign.
+/// Shown on the forum with a "Sponsored" label.
+model Ad {
+  id         String     @id @default(uuid())
+  campaignId String
+  campaign   AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  /// Shown above the ad, e.g. "Prime Homes Real Estate"
+  businessName String
+  /// Square logo (optional)
+  logoKey      String?
+  logoUrl      String?
+  /// Bold title, up to 65 characters
+  headline     String
+  /// Main text, up to 150 characters (optional)
+  text         String?
+  /// Wide image, 1200×628 recommended (optional)
+  imageKey     String?
+  imageUrl     String?
+  /// Button, e.g. "book_consultation" → "Book a consultation"
+  cta          String
+  /// Where a click goes (https://…)
+  linkUrl      String
+
+  isActive    Boolean @default(true)
+  impressions Int     @default(0)
+  clicks      Int     @default(0)
+
+  events AdEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId])
+  @@map("ads")
+}

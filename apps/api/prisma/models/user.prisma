@@ -1,0 +1,43 @@
+/// Core account. Everyone has one.
+model User {
+  id            String       @id @default(uuid())
+  name          String
+  /// Optional public name so people can keep their real name private
+  displayName   String?
+  email         String       @unique
+  emailVerified Boolean      @default(false)
+  phone         String?      @unique
+  phoneVerified Boolean      @default(false)
+  /// Not used yet (sign-in is Google or email OTP). Kept for an optional password later.
+  passwordHash  String?
+  /// Google account id ("sub"), set when the user signs in with Google
+  googleId      String?      @unique
+  authProvider  AuthProvider @default(email_otp)
+  role          Role         @default(user)
+  status        UserStatus   @default(active)
+  /// Profile photo shown next to the name (an upload, or the Google photo)
+  avatarUrl     String?
+  /// Storage key when the photo was uploaded here (null for the Google photo)
+  avatarKey     String?
+  language      Language     @default(en)
+  country       String?
+  city          String?
+  /// Points from votes and best answers
+  reputation    Int          @default(0)
+  lastLoginAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  lawyerProfile        LawyerProfile?
+  advertiserProfile    AdvertiserProfile?
+  questions            Question[]
+  answers              Answer[]
+  questionVotes        QuestionVote[]
+  answerVotes          AnswerVote[]
+  media                Media[]
+  notifications        Notification[]        @relation("NotificationRecipient")
+  notificationsSent    Notification[]        @relation("NotificationActor")
+  notificationSettings NotificationSetting[]
+
+  @@map("users")
+}

@@ -1,0 +1,13 @@
+/// Practice area, e.g. Family, Employment & Labour
+model Category {
+  id          String  @id @default(uuid())
+  slug        String  @unique
+  name        String
+  nameAr      String?
+  description String
+  sortOrder   Int     @default(0)
+
+  questions Question[]
+
+  @@map("categories")
+}

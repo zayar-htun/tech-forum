@@ -1,0 +1,135 @@
+// All enums (fixed lists of values) used by the models
+
+enum Role {
+  user
+  lawyer
+  moderator
+  admin
+  advertiser
+}
+
+enum UserStatus {
+  active
+  suspended
+  banned
+  deleted
+}
+
+enum Language {
+  en
+  ar
+}
+
+enum VerificationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum AdvertiserStatus {
+  pending
+  approved
+  rejected
+  suspended
+}
+
+enum CampaignStatus {
+  draft
+  pending_review
+  active
+  paused
+  ended
+  rejected
+}
+
+/// What the advertiser wants from a campaign
+enum CampaignObjective {
+  traffic // visits to their website, pay per click
+  awareness // people see the ad, pay per 1,000 views
+}
+
+/// fixed = flat price for the period, cpc = per click, cpm = per 1,000 views
+enum PricingType {
+  fixed
+  cpc
+  cpm
+}
+
+/// Where on the site an ad can appear
+enum AdPlacement {
+  home_sidebar
+  question_list_inline
+  question_page
+  category_page
+  featured_lawyers
+}
+
+enum AdEventType {
+  impression
+  click
+}
+
+/// How the account was first created
+enum AuthProvider {
+  email_otp
+  google
+}
+
+enum OtpPurpose {
+  auth
+}
+
+enum MediaType {
+  image
+  video
+}
+
+/// What a notification is about
+enum NotificationType {
+  new_answer // someone answered your question
+  new_reply // someone replied to your answer or reply
+  best_answer // your answer was marked best
+  like // someone liked your question/answer (grouped)
+  lawyer_approved // your Verified Lawyer badge was approved
+  lawyer_rejected // your lawyer application was rejected
+  campaign_approved // advertiser: your ad campaign is live
+  campaign_rejected // advertiser: your ad campaign was rejected
+  low_balance // advertiser: wallet balance is low
+  payment_received // advertiser: top-up received
+  advertiser_approved // your advertiser account is approved
+  advertiser_rejected // your advertiser application was rejected
+  plan_started // advertiser: monthly ad plan is active
+  plan_payment_failed // advertiser: monthly renewal failed, ads paused
+  plan_ended // advertiser: plan cancelled / ended
+}
+
+/// Monthly ad plan state (mirrors Stripe)
+enum SubscriptionStatus {
+  incomplete // checkout opened, not paid yet
+  active // paid, ads run
+  past_due // renewal payment failed, ads paused until paid
+  canceled // ended
+}
+
+/// Own invoices
+enum InvoiceType {
+  invoice // tax invoice
+  credit_note // tax credit note (cancels all or part of an invoice)
+}
+
+enum InvoiceStatus {
+  open // waiting for payment (no number yet)
+  paid // paid, numbered, emailed
+  void // never paid (e.g. plan ended after failed payments)
+  credited // paid, then fully cancelled by a credit note
+  issued // credit notes
+}
+
+/// Wallet top-up state
+enum PaymentStatus {
+  pending // checkout opened, not paid yet
+  paid // money received, balance credited
+  failed // bank transfer / async payment failed
+  expired // checkout closed without paying
+  refunded
+}

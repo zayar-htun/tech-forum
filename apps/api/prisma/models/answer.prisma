@@ -1,0 +1,30 @@
+/// An answer to a question, or a reply inside another answer (Reddit-style thread).
+/// parentId = null  → top-level answer
+/// parentId = <id>  → reply to that answer/reply
+model Answer {
+  id         String   @id @default(uuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  body       String   @db.Text
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  score      Int      @default(0)
+  /// Marked as best answer by the person who asked
+  accepted   Boolean  @default(false)
+  isDeleted  Boolean  @default(false)
+
+  parentId String?
+  parent   Answer?  @relation("AnswerReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Answer[] @relation("AnswerReplies")
+
+  votes         AnswerVote[]
+  media         Media[]
+  notifications Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([questionId])
+  @@index([parentId])
+  @@map("answers")
+}

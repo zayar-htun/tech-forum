@@ -1,0 +1,66 @@
+/// A monthly advertising package (Starter, Growth, Pro, Topic Sponsor).
+/// Prices and limits are edited by admins on the forum's /admin page.
+model AdPlan {
+  id          String  @id @default(uuid())
+  /// stable key, e.g. "starter", "topic_sponsor"
+  slug        String  @unique
+  name        String
+  description String
+  /// AED per month, before 5% VAT
+  priceAed    Decimal @db.Decimal(10, 2)
+  /// how many ads can be live or in review at once (null = unlimited)
+  maxActiveAds Int?
+  /// how many topics each campaign may target (null = any number, incl. "all topics")
+  maxTopics   Int?
+  /// share of ad views: an ad with weight 3 is shown 3× as often as weight 1
+  weight      Int     @default(1)
+  /// Topic Sponsor: owns ONE topic; only their ads show there
+  exclusiveTopic Boolean @default(false)
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  subscriptions AdvertiserSubscription[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ad_plans")
+}
+
+/// An advertiser's monthly plan. LegalForum's own backend renews it: on the renewal date
+/// it charges the saved card (Stripe API), makes the invoice and extends the period.
+/// Failed payment → past_due (ads paused), retried 3 times over 7 days, then canceled.
+/// Ads only run while status = active and the paid period hasn't ended.
+model AdvertiserSubscription {
+  id           String            @id @default(uuid())
+  advertiserId String            @unique
+  advertiser   AdvertiserProfile @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  planId       String
+  plan         AdPlan            @relation(fields: [planId], references: [id])
+
+  status             SubscriptionStatus @default(incomplete)
+  /// the paid month: from … until (renews on currentPeriodEnd)
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  /// true = cancelled, runs until currentPeriodEnd
+  cancelAtPeriodEnd  Boolean            @default(false)
+  /// downgrade chosen: becomes the plan at the next renewal
+  pendingPlanId      String?
+  /// Topic Sponsor only: the topic slug they own
+  sponsorTopic       String?
+
+  // ----- failed renewals -----
+  failedAttempts Int       @default(0)
+  nextRetryAt    DateTime?
+
+  canceledAt   DateTime?
+  /// e.g. "Cancelled by advertiser", "Payment failed 3 times", "Cancelled by admin"
+  cancelReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, currentPeriodEnd])
+  @@index([sponsorTopic])
+  @@map("advertiser_subscriptions")
+}
