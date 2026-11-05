@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ['UAE law', 'legal questions', 'ask a lawyer', 'Dubai lawyer', 'Abu Dhabi lawyer', 'labour law UAE', 'tenancy law Dubai', 'family law UAE'],
+  keywords: ['programming', 'developer community', 'technical questions', 'debugging', 'code examples', 'web development', 'databases'],
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
@@ -35,11 +35,11 @@ export const metadata: Metadata = {
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,
-  category: 'law',
+  category: 'technology',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#14213d',
+  themeColor: '#101c2b',
   width: 'device-width',
   initialScale: 1,
 };
@@ -84,10 +84,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="container footer-inner">
               <div className="footer-legal">
                 <p>
-                  <strong>Answers here are general information, not legal advice.</strong> They don&apos;t create a
-                  lawyer–client relationship. For advice on your own situation, speak to a licensed lawyer.
+                  <strong>Built on curiosity. Better together.</strong> Share useful examples, explain your thinking,
+                  and help the next developer find their answer.
                 </p>
-                <p className="footer-copy">© {new Date().getFullYear()} LegalForum</p>
+                <p className="footer-copy">© {new Date().getFullYear()} TechForum</p>
               </div>
               <nav className="footer-links" aria-label="Footer">
                 <Link href="/ask">Ask a question</Link>

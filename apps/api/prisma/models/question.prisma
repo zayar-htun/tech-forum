@@ -1,7 +1,12 @@
 model Question {
   id           String   @id @default(uuid())
   title        String
+  /// Plain-text body, also used for search and list excerpts.
+  /// When bodyBlocks is set, derive this text from those blocks when saving.
   body         String   @db.Text
+  /// Ordered paragraph/code blocks; null means render the plain-text body.
+  /// See prisma/README.md for the block contract and code whitespace rules.
+  bodyBlocks   Json?    @db.JsonB
   categoryId   String
   category     Category @relation(fields: [categoryId], references: [id])
   jurisdiction String

@@ -1,5 +1,9 @@
 // Shapes returned by the NestJS API.
 
+export type BodyBlock =
+  | { type: 'paragraph'; text: string }
+  | { type: 'code'; code: string; language?: string; filename?: string };
+
 export type Role = 'user' | 'lawyer' | 'moderator' | 'admin' | 'advertiser';
 
 export interface PublicUser {
@@ -57,6 +61,7 @@ export interface Answer {
   /** null = top-level answer, otherwise the id of the answer/reply this replies to */
   parentId: string | null;
   body: string;
+  bodyBlocks: BodyBlock[] | null;
   author: PublicUser | null;
   score: number;
   accepted: boolean;
@@ -65,6 +70,7 @@ export interface Answer {
 
 export interface QuestionDetail extends QuestionSummary {
   body: string;
+  bodyBlocks: BodyBlock[] | null;
   answers: Answer[];
 }
 

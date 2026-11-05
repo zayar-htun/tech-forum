@@ -13,6 +13,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
 
   app.setGlobalPrefix('api');
+  // Allow 50,000-character code posts plus JSON escaping and block metadata.
+  app.useBodyParser('json', { limit: '1mb' });
   // Behind Nginx / a load balancer: needed so rate limits see the real visitor IP.
   if (process.env.TRUST_PROXY === 'true') app.getHttpAdapter().getInstance().set('trust proxy', 1);
   // Local development uploads: accept raw image/video bodies and serve the files at /uploads/…

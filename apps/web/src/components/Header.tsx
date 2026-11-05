@@ -17,11 +17,11 @@ export function Header() {
   return (
     <header className="header">
       <div className="container header-inner">
-        <Link href="/" className="logo" aria-label="LegalForum home">
+        <Link href="/" className="logo" aria-label="TechForum home">
           <span className="logo-mark" aria-hidden>
-            §
+            &lt;/&gt;
           </span>
-          LegalForum
+          TechForum<span className="logo-suffix">.dev</span>
         </Link>
 
         <nav className="nav" aria-label="Main">

@@ -4,20 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { MediaUploader, UploadItem } from "@/components/MediaUploader";
+import { BodyEditor } from "@/components/BodyEditor";
+import { bodyPayload, newParagraph } from "@/lib/post-body";
 import {
   Alert,
   Button,
   ButtonLink,
   Field,
   Input,
-  Textarea,
 } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { Category, QuestionSummary, Tag } from "@/lib/types";
+import { BodyBlock, Category, QuestionSummary, Tag } from "@/lib/types";
 import { questionPath } from "@/lib/urls";
 
 const LOCATIONS = [
+  "Global",
+  "Remote",
   "Dubai",
   "Abu Dhabi",
   "Sharjah",
@@ -41,10 +44,10 @@ export default function AskPage() {
   const [activeCategory, setActiveCategory] = useState(-1);
   const [form, setForm] = useState({
     title: "",
-    body: "",
-    jurisdiction: "",
+    jurisdiction: "Global",
     anonymous: false,
   });
+  const [blocks, setBlocks] = useState<BodyBlock[]>([newParagraph()]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploads, setUploads] = useState<UploadItem[]>([]);
@@ -149,7 +152,7 @@ export default function AskPage() {
         .map((u) => ({ key: u.key! }));
       const q = await api<QuestionSummary>("/questions", {
         method: "POST",
-        body: { ...form, media, tags, ...(selectedCategory.slug
+        body: { ...form, ...bodyPayload(blocks, 20), media, tags, ...(selectedCategory.slug
           ? { categorySlug: selectedCategory.slug }
           : { categoryName: selectedCategory.name }) },
         token,
@@ -184,10 +187,9 @@ export default function AskPage() {
   return (
     <>
       <div className="page-head">
-        <h1>Ask a legal question</h1>
+        <h1>Ask the developer community</h1>
         <p>
-          Describe your situation clearly. The more relevant facts you share,
-          the better the answers.
+          Share what you are building, what you expected, and where you got stuck.
         </p>
       </div>
 
@@ -197,13 +199,13 @@ export default function AskPage() {
             label="Your question"
             htmlFor="title"
             count={`${form.title.length} / 150`}
-            hint="One sentence, like you'd ask a friend who's a lawyer."
+            hint="Be specific. Include the technology and the problem."
           >
             <Input
               id="title"
               value={form.title}
               onChange={(e) => set("title", e.target.value)}
-              placeholder="Can my employer cancel my visa while I'm on sick leave?"
+              placeholder="Why does my React component render twice?"
               required
               minLength={10}
               maxLength={150}
@@ -229,7 +231,7 @@ export default function AskPage() {
                 aria-autocomplete="list"
                 aria-activedescendant={categoryOpen && activeCategory >= 0 ? `category-option-${activeCategory}` : undefined}
                 value={categoryQuery} maxLength={50} disabled={busy}
-                placeholder="Search categories, e.g. employment"
+                placeholder="Search categories, e.g. web development"
                 onFocus={() => setCategoryOpen(true)}
                 onChange={(e) => {
                   setCategoryQuery(e.target.value); setCategoryOpen(true); setCategoryLoading(true);
@@ -284,7 +286,7 @@ export default function AskPage() {
                 aria-expanded={tagsOpen && !!normalizedTag} aria-controls="tag-suggestions"
                 aria-autocomplete="list" aria-activedescendant={activeTag >= 0 ? `tag-option-${activeTag}` : undefined}
                 value={tagQuery} maxLength={50} disabled={busy || tags.length >= 20}
-                placeholder={tags.length >= 20 ? "Maximum 20 tags selected" : "Search tags, e.g. legal"}
+                placeholder={tags.length >= 20 ? "Maximum 20 tags selected" : "Search tags, e.g. typescript"}
                 onFocus={() => setTagsOpen(true)}
                 onChange={(e) => { setTagQuery(e.target.value); setTagsOpen(true); setTagLoading(true); setTagResults([]); setTagError(""); setActiveTag(-1); }}
                 onKeyDown={(e) => {
@@ -320,7 +322,7 @@ export default function AskPage() {
           <Field
             label="Where is this happening?"
             htmlFor="jurisdiction"
-            hint="Laws can differ between emirates and free zones."
+            hint="Use Global for general technical questions, or specify a region when relevant."
           >
             <Input
               id="jurisdiction"
@@ -339,22 +341,7 @@ export default function AskPage() {
             </datalist>
           </Field>
 
-          <Field
-            label="Details"
-            htmlFor="body"
-            count={`${form.body.length} / 5000`}
-            hint="Include dates, amounts and what you've already tried."
-          >
-            <Textarea
-              id="body"
-              rows={9}
-              value={form.body}
-              onChange={(e) => set("body", e.target.value)}
-              required
-              minLength={20}
-              maxLength={5000}
-            />
-          </Field>
+          <BodyEditor value={blocks} onChange={setBlocks} label="Problem details" disabled={busy} />
 
           <div className="field">
             <span className="field-label">Photos or videos (optional)</span>
@@ -364,9 +351,8 @@ export default function AskPage() {
               token={token}
             />
             <span className="field-hint">
-              For example a notice, a damaged flat or a screenshot. Cover or
-              crop out names, ID numbers and other personal details first:
-              attachments are public.
+              Add screenshots or a short recording. Remove API keys, passwords
+              and personal information first: attachments are public.
             </span>
           </div>
 
@@ -401,22 +387,21 @@ export default function AskPage() {
           <div className="panel">
             <h3>Get better answers</h3>
             <ul className="tips">
-              <li>Say what happened and when, in order.</li>
+              <li>Describe the expected and actual behavior.</li>
               <li>
-                Mention your contract type, visa or tenancy details if they
-                matter.
+                Include your framework, runtime and relevant versions.
               </li>
-              <li>Say what outcome you want.</li>
+              <li>Add a minimal code example and the exact error message.</li>
               <li className="dont">
-                Don&apos;t share names, Emirates ID, passport or phone numbers.
+                Don&apos;t share passwords, access tokens or private data.
               </li>
             </ul>
           </div>
           <div className="panel">
-            <h3>Not legal advice</h3>
+            <h3>Make it reproducible</h3>
             <p className="muted" style={{ fontSize: "var(--fs-sm)" }}>
-              Answers are general information. For urgent matters or court
-              deadlines, contact a licensed lawyer directly.
+              Use separate code blocks for source code, commands and output.
+              Choose a language so readers can quickly understand your example.
             </p>
           </div>
         </aside>

@@ -47,10 +47,10 @@ export function listMetadata(active: Category | null, search: ListSearch): Metad
   const title = search.q
     ? `Search: ${search.q} | ${SITE_NAME}`
     : active
-      ? `${active.name} legal questions in the UAE${pageNote} | ${SITE_NAME}`
+      ? `${active.name} developer questions${pageNote} | ${SITE_NAME}`
       : `${SITE_TITLE}${pageNote}`;
   const description = active
-    ? clip(`${active.description} Ask your ${active.name.toLowerCase()} question and get free answers from verified UAE lawyers and the community.`)
+    ? clip(`${active.description} Ask your ${active.name.toLowerCase()} question and get practical answers from developers and the community.`)
     : SITE_DESCRIPTION;
   const noindex = !!search.q || sortOf(search) !== 'newest';
 
@@ -101,7 +101,7 @@ export function QuestionList({
         ? [
             {
               '@type': 'CollectionPage',
-              name: `${active.name} legal questions in the UAE`,
+              name: `${active.name} developer questions`,
               description: active.description,
               url: absUrl(topicPath(active.slug, page)),
             },
@@ -216,13 +216,13 @@ export function QuestionList({
               <li>
                 <span>
                   <strong>Ask your question</strong>
-                  Describe what happened. Leave out names and ID numbers.
+                  Share a minimal example and what you have tried.
                 </span>
               </li>
               <li>
                 <span>
                   <strong>Get answers</strong>
-                  Lawyers and the community reply. Verified lawyers are marked.
+                  Compare approaches, discuss trade-offs and learn from other developers.
                 </span>
               </li>
               <li>
